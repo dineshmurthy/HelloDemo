@@ -3,70 +3,99 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hello World - HelloDemo</title>
-    <style>
-        body {
-            font-family: 'Arial', sans-serif;
-            background: lightblue;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            color: #333;
-        }
-        .container {
-            text-align: center;
-            background: rgba(255, 255, 255, 0.8);
-            padding: 2rem;
-            border-radius: 20px;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-        }
-        h1 {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-        }
-        p {
-            font-size: 1.2rem;
-            margin-bottom: 2rem;
-            opacity: 0.9;
-        }
-        .emoji {
-            font-size: 4rem;
-            margin: 1rem 0;
-            animation: bounce 2s infinite;
-        }
-        @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% {
-                transform: translateY(0);
-            }
-            40% {
-                transform: translateY(-10px);
-            }
-            60% {
-                transform: translateY(-5px);
-            }
-        }
-        .footer {
-            margin-top: 2rem;
-            font-size: 0.9rem;
-            opacity: 0.7;
-        }
-    </style>
+    <title>GPU Observability Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
-        <div class="emoji">👋</div>
-        <h1>Hello World!</h1>
-        <p>Welcome to my HelloDemo repository!</p>
-        <p>This is a simple, beautiful hello world webpage created with HTML and CSS.</p>
-        <div class="footer">
-            <p>Created with ❤️ using modern web technologies</p>
-        </div>
+    <div class="app-shell">
+        <header class="topbar card">
+            <div>
+                <p class="eyebrow">Observability Suite</p>
+                <h1>GPU Fleet Dashboard</h1>
+                <p class="subtitle">Real-time telemetry, correlated logs, and generated alerts.</p>
+            </div>
+            <div class="topbar-meta">
+                <div class="status-pill live" id="live-status-pill">Live Stream</div>
+                <p class="last-update" id="last-updated">Last updated: --</p>
+            </div>
+        </header>
+
+        <section class="controls card">
+            <div class="control-group">
+                <label for="gpu-filter">GPU Scope</label>
+                <select id="gpu-filter" aria-label="Select GPU scope"></select>
+            </div>
+            <div class="control-group">
+                <label for="window-filter">Time Window</label>
+                <select id="window-filter" aria-label="Select time window">
+                    <option value="15">Last 15m</option>
+                    <option value="60" selected>Last 60m</option>
+                    <option value="180">Last 3h</option>
+                </select>
+            </div>
+            <button id="toggle-live" class="button" type="button">Pause Live</button>
+        </section>
+
+        <section class="kpi-grid" id="kpi-grid"></section>
+
+        <section class="chart card">
+            <div class="section-header">
+                <h2>GPU Telemetry</h2>
+                <div class="legend">
+                    <span><i class="dot util"></i> Utilization</span>
+                    <span><i class="dot memory"></i> Memory</span>
+                    <span><i class="dot temp"></i> Temperature</span>
+                </div>
+            </div>
+            <div class="chart-stage">
+                <canvas id="telemetry-chart" width="1200" height="360"></canvas>
+                <div id="chart-tooltip" class="chart-tooltip hidden" role="status"></div>
+            </div>
+        </section>
+
+        <section class="main-grid">
+            <article class="logs card">
+                <div class="section-header">
+                    <h2>Correlated Logs</h2>
+                    <p class="section-subtitle" id="log-summary">-- logs in selected window</p>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Severity</th>
+                                <th>GPU</th>
+                                <th>Service</th>
+                                <th>Message</th>
+                                <th>Correlation ID</th>
+                            </tr>
+                        </thead>
+                        <tbody id="log-table-body"></tbody>
+                    </table>
+                </div>
+            </article>
+
+            <aside class="alerts card">
+                <div class="section-header">
+                    <h2>Generated Alerts</h2>
+                    <p class="section-subtitle" id="alert-summary">-- active alerts</p>
+                </div>
+                <ul id="alert-list" class="alert-list"></ul>
+            </aside>
+        </section>
+
+        <section class="correlation card">
+            <div class="section-header">
+                <h2>Incident Correlation</h2>
+                <p class="section-subtitle">Select a log entry for contextual metric and alert insight.</p>
+            </div>
+            <div id="correlation-panel" class="correlation-panel empty">
+                <p>Choose a log row to inspect surrounding metrics and linked alerts.</p>
+            </div>
+        </section>
     </div>
+
+    <script src="app.js"></script>
 </body>
 </html>
